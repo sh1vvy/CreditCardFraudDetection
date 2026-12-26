@@ -1,123 +1,79 @@
-# Credit Card Fraud Detection API
+# Credit card fraud detection
 
-### IMPORTANT
-- **Training notebook being larger than 25MB** can be viewed only using *nbViewer* at link: [https://nbviewer.org/github/sh1vvy/CreditCardFraudDetection/blob/master/Notebooks/CCFraudDecFinal.ipynb](https://nbviewer.org/github/sh1vvy/CreditCardFraudDetection/blob/master/Archive/CCFraudDecFinal.ipynb)
+A small neural network that scores card payments for fraud, and the Flask API that serves it.
 
-- **Profiling Reports** made using *ydata-profiling* can only be viewed after downloading.
+**[Try it in your browser](https://sh1vvy.com/#fraud)**. The demo runs this same trained network.
 
-This project hosts a fraud detection model as an API using Flask. The model is capable of predicting whether a transaction is fraudulent based on several input features provided in JSON format.
+## Results
 
-Training and Testing notebooks w/ Profile Reports for each stage available at link: https://drive.google.com/drive/folders/1zIDvSDvBLa2Tj3QNEDT0lMN3GsOwcmgH?usp=sharing
-# Drive Structure
+Measured once on a separate test set of 555,719 simulated payments ([notebook](Notebooks/TestDatasetEval.ipynb)):
 
-- **Archive**: Contains old or deleted files that are no longer in use.
-- **Final Notebooks**: This folder includes the notebooks used for the final training and testing phases of the dataset.
-- **Profiling Reports**: This folder contains data analysis and checks performed at various stages during the exploration phase.
-  - **Note**: Profiling Reports are in HTML format and can only be viewed after downloading.
- 
-- Archived Notebook having feature engineering and proper EDA: https://nbviewer.org/github/sh1vvy/CreditCardFraudDetection/blob/master/Archive/CCFraudDetectionAnalysis.ipynb
+| | |
+|---|---|
+| Fraud caught | 1,796 of 2,145 (84%) |
+| Normal payments wrongly flagged | 16,032 of 553,574 (2.9%) |
+| ROC-AUC at the 0.5 cut-off | 0.904 |
 
-## Table of Contents
+Fraud is so rare here that only about 1 flag in 10 is real. It would suit picking payments for a person to check, not blocking cards by itself.
 
-- [Project Overview](#project-overview)
-- [Setup Instructions](#setup-instructions)
-- [Running the API](#running-the-api)
-- [Usage](#usage)
-- [Example Input](#example-input)
-- [Example Output](#example-output)
-- [Deployment](#deployment)
-- [Technologies Used](#technologies-used)
-- [Contributing](#contributing)
-- [License](#license)
+## Run it
 
-## Project Overview
-
-The goal of this project is to provide a simple API that allows users to input transaction details and receive a prediction on whether the transaction is fraudulent or not. The model is built using machine learning techniques and is hosted using Flask. Training process, overview and documentation can be found in this repo.
-
-## Setup Instructions
-
-To get started with this project, follow the steps below:
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/sh1vvy/creditcardfrauddetection.git
-   
-2. **Create a virtual environment:**
-   ```bash
-   python -m venv myenv
-   source myenv/bin/activate  # On Windows use `myenv\Scripts\activate`
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-
-4. **Loading pre-trained model**
-
-
-# **Running the API**
-
-To run the API locally, execute the following command:
-
-   ```bash
-   python app.py
-   ```
-
-
-#Usage
-
-You can interact with the API using any HTTP client like Postman, Curl, or directly through a web browser.
-
-# Example Input
-To test the API, you can use the following JSON input:
-```bash
-{
-    "trans_date_trans_time": "2019-01-02 01:06:37",
-    "cc_num": 4613314721966,
-    "merchant": "fraud_Rutherford-Mertz",
-    "category": "grocery_pos",
-    "amt": 281.06,
-    "gender": "M",
-    "street": "542 Steve Curve Suite 011",
-    "city": "Collettsville",
-    "zip": 28611,
-    "lat": 35.9946,
-    "long": -81.7266,
-    "trans_num": "e8a81877ae9a0a7f883e15cb39dc4022",
-    "unix_time": 1325466397,
-    "merch_lat": 36.430124,
-    "merch_long": -81.179483
-}
-```
-
-# Example Output
-The API will return a JSON response indicating whether the transaction is fraudulent:
+You need Python 3.10 or newer.
 
 ```bash
-{
-    "prediction": "Not Fraud"
-}
+git clone --depth 1 https://github.com/sh1vvy/CreditCardFraudDetection.git
+cd CreditCardFraudDetection
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
 ```
 
-# Deployment
-For deployment, you can consider using platforms like Heroku, AWS, or Render to host the API online.
-
-Example Deployment Command
-For a deployment with Gunicorn on a server:
+Open http://127.0.0.1:5000 for a small test page, or call the API:
 
 ```bash
-gunicorn -w 4 app:app
+curl -X POST http://127.0.0.1:5000/predict \
+  -H "Content-Type: application/json" \
+  -d @examples/fraud.json
 ```
 
-# Technologies Used
-- Flask: For building and serving the API.
-- Scikit-learn: For machine learning model and preprocessing.
-- TensorFlow/Keras: For deep learning (if applicable).
-- Python: Core programming language.
-- Gunicorn: WSGI server for running Flask.
-- Joblib: For model serialization.
+```json
+{"prediction": "Fraud", "score": 0.9998}
+```
 
-# Contributing
-If you would like to contribute to this project, please fork the repository and submit a pull request. Issues and bug reports are welcome.
+That example really was fraud. `examples/normal.json` is a payment that wasn't. A score above 0.5 counts as fraud. If a field is missing or can't be read, the API answers with status 400 and says which one.
 
-# License
-This project is licensed under the MIT License - see the LICENSE file for details.
+To run the tests: `pip install pytest`, then `python -m pytest tests`.
+
+## How it was trained
+
+1. **Data:** 1.3 million simulated card payments, 0.58% of them fraud.
+2. **Preparation:** text fields become numbers, then every field is scaled.
+3. **Balance:** SMOTE adds made-up fraud examples to the training set, so the model can't do well by always answering "Not Fraud".
+4. **Models:** logistic regression, a decision tree, a random forest, XGBoost and a neural network were compared. The saved model is the neural network: 15 inputs, layers of 64 and 32, and one output.
+
+The training notebook is too big for GitHub to show, so [open it in nbviewer](https://nbviewer.org/github/sh1vvy/CreditCardFraudDetection/blob/master/Notebooks/CCFraudDecFinal.ipynb). The [earlier data exploration](https://nbviewer.org/github/sh1vvy/CreditCardFraudDetection/blob/master/Archive/CCFraudDetectionAnalysis.ipynb) is there too.
+
+## What changed in December 2026
+
+The first version of the API answered "Not Fraud" to almost everything. It sent the network raw numbers instead of scaled ones, and counted a payment as fraud only if the score was exactly 1. Its file paths also worked only on Windows.
+
+All three are fixed. The API now runs the network in NumPy, so it no longer needs TensorFlow, and uses about 60 MB of memory. On 20,000 generated payments it gave the same answer as the original model on all but 2.
+
+The scaler from training was never saved. Its values were recovered from the profile report of the same data, by [`scripts/export_model.py`](scripts/export_model.py).
+
+## What's where
+
+| | |
+|---|---|
+| `app.py`, `fraud_model.py` | The API and the model |
+| `model/` | The network's weights and the values used to prepare inputs |
+| `Notebooks/` | Training and evaluation |
+| `Pickle_Files_for_Encoders_and_Model/` | The original training output |
+| `Profile Reports/` | Data reports. Download them to open them |
+| `Documentation and Extras/` | The 2024 project write-up |
+| `Archive/` | Older versions, kept for reference |
+
+## License
+
+[MIT](LICENSE)

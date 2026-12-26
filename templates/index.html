@@ -13,7 +13,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
         }
         .container {
             background-color: #fff;
@@ -63,19 +63,12 @@
 </head>
 <body>
     <div class="container">
-        <h1>Fraud Detection Model</h1>
-        <p>Enter your JSON input below:</p>
-        <textarea id="jsonInput" rows="10" cols="50">
-{
-    "feature1": value1,
-    "feature2": value2,
-    "feature3": value3
-    // Add more features as needed
-}
-        </textarea><br>
+        <h1>Credit card fraud model</h1>
+        <p>This payment really was fraud. Change it and submit to see what the model says.</p>
+        <textarea id="jsonInput" aria-label="Payment as JSON" rows="18" cols="50">
+{{ example }}</textarea><br>
         <button type="button" onclick="submitJson()">Submit</button>
-        <h2>Prediction Result:</h2>
-        <p id="result"></p>
+                <p id="result" role="status"></p>
     </div>
 
     <script>
@@ -99,7 +92,7 @@
             })
             .then(response => response.json())
             .then(data => {
-                document.getElementById('result').textContent = `Prediction: ${data.prediction}`;
+                document.getElementById('result').textContent = data.error || `${data.prediction} (score ${data.score})`;
             })
             .catch(error => console.error('Error:', error));
         }

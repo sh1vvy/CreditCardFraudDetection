@@ -1,0 +1,17 @@
+{
+  "trans_date_trans_time": "2019-01-02 01:06:37",
+  "cc_num": 4613314721966,
+  "merchant": "fraud_Rutherford-Mertz",
+  "category": "grocery_pos",
+  "amt": 281.06,
+  "gender": "M",
+  "street": "542 Steve Curve Suite 011",
+  "city": "Collettsville",
+  "zip": 28611,
+  "lat": 35.9946,
+  "long": -81.7266,
+  "trans_num": "e8a81877ae9a0a7f883e15cb39dc4022",
+  "unix_time": 1325466397,
+  "merch_lat": 36.430124,
+  "merch_long": -81.179483
+}
