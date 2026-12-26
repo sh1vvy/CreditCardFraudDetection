@@ -16,6 +16,8 @@ Measured once on a separate test set of 555,719 simulated payments ([notebook](N
 
 Fraud is so rare here that only about 1 flag in 10 is real. It would suit picking payments for a person to check, not blocking cards by itself.
 
+One caveat: the test notebook fitted its text encoding and scaling again on the test data. The API uses the values from training, so its results on the same payments could be somewhat better or worse. That has not been measured yet.
+
 ## Run it
 
 You need Python 3.10 or newer.
